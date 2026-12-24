@@ -1,0 +1,149 @@
+
+
+{% block title %}Update Profile | Lost & Found{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+.profile-container {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.profile-container h1 {
+    color: #1e3a8a;
+}
+
+.profile-form {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+input[readonly] {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #1e40af;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #1e3a8a;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="profile-container">
+
+    <h1>My Profile</h1>
+
+    <p>View and update your personal information.</p>
+
+    <div class="profile-form">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label>Username</label>
+
+                <input type="text"
+                       value="{{ student.username }}"
+                       readonly>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Email Address</label>
+
+                <input type="email"
+                       value="{{ student.email }}"
+                       readonly>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Date of Birth</label>
+
+                <input type="date"
+                       name="dob"
+                       value="{{ student.dob|date:'Y-m-d' }}"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Gender</label>
+
+                <select name="gender" required>
+
+                    <option value="">Select Gender</option>
+
+                    <option value="Male"
+                        {% if student.gender == 'Male' %}selected{% endif %}>
+                        Male
+                    </option>
+
+                    <option value="Female"
+                        {% if student.gender == 'Female' %}selected{% endif %}>
+                        Female
+                    </option>
+
+                    <option value="Other"
+                        {% if student.gender == 'Other' %}selected{% endif %}>
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button type="submit">
+                Update Profile
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

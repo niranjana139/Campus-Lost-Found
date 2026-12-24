@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | Lost and Found</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 3px rgba(37, 99, 235, 0.3);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .message.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .verification-note {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 18px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .required {
+            color: red;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Student Registration</h2>
+
+    <p class="subtitle">
+        Lost and Found Management System
+    </p>
+
+
+    <!-- Django Messages -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- Registration Form -->
+
+    <form method="POST" id="registrationForm">
+
+        {% csrf_token %}
+
+
+        <label>
+            Username <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter username"
+            maxlength="100"
+            required
+        >
+
+
+        <label>
+            Email Address <span class="required">*</span>
+        </label>
+
+        <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Enter your valid email address"
+            required
+        >
+
+
+        <label>
+            Admission Number <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            name="admission_number"
+            placeholder="Enter your admission number"
+            maxlength="30"
+            required
+        >
+
+
+        <label>
+            Password <span class="required">*</span>
+        </label>
+
+        <input
+            type="password"
+            name="password"
+            id="password"
+            placeholder="Enter password"
+            required
+        >
+
+
+        <label>
+            Confirm Password <span class="required">*</span>
+        </label>
+
+        <input
+            type="password"
+            name="confirm_password"
+            id="confirm_password"
+            placeholder="Confirm password"
+            required
+        >
+
+
+        <label>
+            Date of Birth <span class="required">*</span>
+        </label>
+
+        <input
+            type="date"
+            name="dob"
+            required
+        >
+
+
+        <label>
+            Gender <span class="required">*</span>
+        </label>
+
+        <select name="gender" required>
+
+            <option value="">Select Gender</option>
+
+            <option value="Male">Male</option>
+
+            <option value="Female">Female</option>
+
+            <option value="Other">Other</option>
+
+        </select>
+
+
+        <!-- Email Verification Information -->
+
+        <div class="verification-note">
+
+            <strong>Email Verification Required</strong>
+
+            <p>
+                After submitting the registration form, a verification
+                link will be sent to your registered email address.
+                You must click the link to activate your account.
+            </p>
+
+            <p>
+                You can log in only after successfully verifying
+                your email address.
+            </p>
+
+        </div>
+
+
+        <button type="submit">
+            Register
+        </button>
+
+    </form>
+
+
+    <div class="footer">
+
+        Already have an account?
+
+        <a href="{% url 'user_login' %}">
+            Login here
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Client-side Validation -->
+
+<script>
+
+    const registrationForm =
+        document.getElementById("registrationForm");
+
+    registrationForm.addEventListener("submit", function(event) {
+
+        const password =
+            document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirm_password").value;
+
+        const email =
+            document.getElementById("email").value;
+
+
+        // Password validation
+
+        if (password !== confirmPassword) {
+
+            event.preventDefault();
+
+            alert("Password and Confirm Password do not match.");
+
+            return;
+
+        }
+
+
+        // Email validation
+
+        const emailPattern =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+
+            event.preventDefault();
+
+            alert("Please enter a valid email address.");
+
+            return;
+
+        }
+
+    });
+
+</script>
+
+</body>
+
+</html>

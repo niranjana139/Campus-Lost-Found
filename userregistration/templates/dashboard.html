@@ -1,0 +1,301 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en"> 
+    <head>     
+        <meta charset="UTF-8">    
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">     
+        <title>Lost and Found | Student Dashboard</title>
+
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    /* Navigation */
+    .navbar {
+        background: #1e3a8a;
+        color: white;
+        padding: 18px 6%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .navbar h2 {
+        font-size: 22px;
+    }
+
+    .navbar a {
+        color: white;
+        text-decoration: none;
+        margin-left: 20px;
+        font-weight: bold;
+    }
+
+    .navbar a:hover {
+        color: #bfdbfe;
+    }
+
+    /* Main Container */
+    .container {
+        width: 90%;
+        max-width: 1150px;
+        margin: 35px auto;
+    }
+
+    .welcome {
+        margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+        color: #1e3a8a;
+        margin-bottom: 8px;
+    }
+
+    .welcome p {
+        color: #64748b;
+    }
+
+    /* Messages */
+    .messages {
+        margin-bottom: 20px;
+    }
+
+    .message {
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 10px;
+    }
+
+    .success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 22px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .card h3 {
+        color: #1e3a8a;
+        margin-bottom: 20px;
+        font-size: 19px;
+    }
+
+    /* Profile Details */
+    .detail {
+        margin-bottom: 17px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .detail:last-child {
+        border-bottom: none;
+    }
+
+    .detail label {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .detail p {
+        font-weight: bold;
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    /* Action Cards */
+    .action-card {
+        text-align: center;
+    }
+
+    .action-icon {
+        font-size: 38px;
+        margin-bottom: 15px;
+    }
+
+    .action-card p {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .btn {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        padding: 11px 20px;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .btn:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-green {
+        background: #16a34a;
+    }
+
+    .btn-green:hover {
+        background: #15803d;
+    }
+
+    .btn-orange {
+        background: #ea580c;
+    }
+
+    .btn-orange:hover {
+        background: #c2410c;
+    }
+
+    /* Footer */
+    footer {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+        margin-top: 40px;
+    }
+
+    @media(max-width: 600px) {
+        .navbar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .navbar a {
+            margin-left: 0;
+            margin-right: 12px;
+        }
+
+        .container {
+            width: 94%;
+        }
+    }
+</style>
+
+
+</head>
+
+<body>
+
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+    <h2>Lost & Found System</h2>
+
+    <div>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'user_logout' %}">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Django Messages -->
+    <div class="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="welcome">
+        <h1>Welcome, {{ user.username }}!</h1>
+        <p>Manage your lost and found item activities from your dashboard.</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <!-- Student Profile -->
+        <div class="card">
+            <h3>My Profile</h3>
+
+            <div class="detail">
+                <label>Username</label>
+                <p>{{ user.username }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Email Address</label>
+                <p>{{ user.email }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Admission Number</label>
+                <p>{{ user.admission_number.admission_number }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Date of Birth</label>
+                <p>{{ user.dob|date:"d M Y" }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Gender</label>
+                <p>{{ user.gender }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Registered On</label>
+                <p>{{ user.registered_on|date:"d M Y" }}</p>
+            </div>
+        </div>
+
+        <!-- Report Lost Item -->
+        
+
+        
+
+        
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Lost and Found Management System | Student Portal</p>
+</footer>
+
+
+</body> </html>
