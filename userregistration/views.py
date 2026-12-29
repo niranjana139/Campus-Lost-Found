@@ -362,3 +362,7 @@ def user_logout(request):
     )
 
     return redirect('user_login')
+
+
+def home(request):
+    return render(request, 'home.html')

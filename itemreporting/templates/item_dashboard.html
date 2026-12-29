@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,7 +55,7 @@
             color: #1e40af;
         }
 
-        .form-card {
+        .form-card, .search-card {
             background: white;
             padding: 30px;
             border-radius: 12px;
@@ -89,6 +89,20 @@
             font-weight: 600;
         }
 
+        .btn-search {
+            background: #1e3a8a;
+            color: white;
+            padding: 11px 25px;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        .btn-search:hover {
+            background: #172554;
+            color: white;
+        }
+
         .footer {
             text-align: center;
             color: #64748b;
@@ -108,18 +122,31 @@
         .required-star {
             color: red;
         }
+
+        .search-description {
+            color: #64748b;
+            margin-bottom: 22px;
+        }
+
+        .search-card {
+            border-top: 4px solid #2563eb;
+        }
     </style>
 </head>
 
 <body>
 
+<!-- NAVBAR -->
+
 <nav class="navbar navbar-expand-lg">
     <div class="container">
+
         <a class="navbar-brand" href="{% url 'item_dashboard' %}">
             Campus Lost & Found
         </a>
 
         <div class="ms-auto">
+
             <a href="{% url 'my_reports' %}" class="btn btn-outline-light me-2">
                 My Reports
             </a>
@@ -127,58 +154,239 @@
             <a href="{% url 'user_logout' %}" class="btn btn-light">
                 Logout
             </a>
+
         </div>
+
     </div>
 </nav>
 
+
 <div class="container dashboard-container">
 
-    <!-- Welcome Section -->
+    <!-- WELCOME SECTION -->
 
     <div class="welcome-section">
+
         <h2>Welcome, {{ student.username }}!</h2>
+
         <p class="mb-0">
             Report lost and found items on your campus and help reunite
             belongings with their owners.
         </p>
+
     </div>
 
-    <!-- Django Messages -->
+
+    <!-- DJANGO MESSAGES -->
 
     {% if messages %}
+
         {% for message in messages %}
+
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+
                 {{ message }}
+
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
             </div>
+
         {% endfor %}
+
     {% endif %}
 
-    <!-- Dashboard Statistics -->
+
+    <!-- DASHBOARD STATISTICS -->
 
     <div class="row g-4">
 
         <div class="col-md-6">
+
             <div class="stat-card">
+
                 <h3>{{ lost_count }}</h3>
+
                 <p class="mb-0">Lost Items Reported</p>
+
             </div>
+
         </div>
 
+
         <div class="col-md-6">
+
             <div class="stat-card">
+
                 <h3>{{ found_count }}</h3>
+
                 <p class="mb-0">Found Items Reported</p>
+
             </div>
+
         </div>
 
     </div>
 
-    <!-- Item Reporting Form -->
+
+    <!-- SEARCH LOST AND FOUND ITEMS -->
+
+    <div class="search-card">
+
+        <h4 class="section-title">
+            Search Lost and Found Items
+        </h4>
+
+        <p class="search-description">
+            Search for items reported by students. You can filter by
+            item name, report type, and category.
+        </p>
+
+        <form method="GET" action="{% url 'search_items' %}">
+
+            <div class="row g-3">
+
+                <!-- ITEM NAME SEARCH -->
+
+                <div class="col-md-12">
+
+                    <label class="form-label">
+                        Search Item Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Example: Samsung Phone, Wallet, Notebook"
+                    >
+
+                </div>
+
+
+                <!-- REPORT TYPE -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Report Type
+                    </label>
+
+                    <select name="item_report" class="form-select">
+
+                        <option value="">All Reports</option>
+
+                        <option value="lost">Lost Items</option>
+
+                        <option value="found">Found Items</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- ITEM CATEGORY -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Item Category
+                    </label>
+
+                    <select name="item_type" class="form-select">
+
+                        <option value="">All Categories</option>
+
+                        <optgroup label="Electronics">
+
+                            <option value="Mobile Phone">Mobile Phone</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Headphones">Headphones</option>
+                            <option value="Charger">Charger</option>
+                            <option value="USB Drive">USB Drive</option>
+                            <option value="Smart Watch">Smart Watch</option>
+                            <option value="Other Electronics">Other Electronics</option>
+
+                        </optgroup>
+
+
+                        <optgroup label="Personal Belongings">
+
+                            <option value="Bag">Bag</option>
+                            <option value="Wallet">Wallet</option>
+                            <option value="Purse">Purse</option>
+                            <option value="Keys">Keys</option>
+                            <option value="Watch">Watch</option>
+                            <option value="Glasses">Glasses</option>
+
+                        </optgroup>
+
+
+                        <optgroup label="Documents">
+
+                            <option value="ID Card">ID Card</option>
+                            <option value="Driving License">Driving License</option>
+                            <option value="Books">Books</option>
+                            <option value="Certificates">Certificates</option>
+                            <option value="Notebooks">Notebooks</option>
+
+                        </optgroup>
+
+
+                        <optgroup label="Accessories">
+
+                            <option value="Umbrella">Umbrella</option>
+                            <option value="Water Bottle">Water Bottle</option>
+                            <option value="Lunch Box">Lunch Box</option>
+                            <option value="Clothing">Clothing</option>
+
+                        </optgroup>
+
+
+                        <optgroup label="Other Items">
+
+                            <option value="Other">Other</option>
+
+                        </optgroup>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SEARCH BUTTONS -->
+
+                <div class="col-md-12 text-center mt-4">
+
+                    <button type="submit" class="btn btn-search">
+
+                        Search Items
+
+                    </button>
+
+                    <a href="{% url 'search_items' %}"
+                       class="btn btn-secondary btn-report ms-2">
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ITEM REPORTING FORM -->
 
     <div class="form-card">
 
-        <h4 class="section-title">Report an Item</h4>
+        <h4 class="section-title">
+            Report an Item
+        </h4>
 
         <form method="POST"
               action="{% url 'item_dashboard' %}"
@@ -188,28 +396,45 @@
 
             <div class="row g-3">
 
-                <!-- Report Type -->
+
+                <!-- REPORT TYPE -->
 
                 <div class="col-md-12">
-                    <label class="form-label">Report Type</label>
 
-                    <select name="item_report" id="item_report" class="form-select" required>
+                    <label class="form-label">
+                        Report Type
+                    </label>
+
+                    <select name="item_report"
+                            id="item_report"
+                            class="form-select"
+                            required>
+
                         <option value="">Select Report Type</option>
+
                         <option value="lost">Lost Item</option>
+
                         <option value="found">Found Item</option>
+
                     </select>
+
                 </div>
 
-                <!-- 1. Item Category -->
+
+                <!-- ITEM CATEGORY -->
 
                 <div class="col-md-12">
-                    <label class="form-label">1. Item Category</label>
+
+                    <label class="form-label">
+                        1. Item Category
+                    </label>
 
                     <select name="item_type" class="form-select" required>
 
                         <option value="">Select Item Category</option>
 
                         <optgroup label="Electronics">
+
                             <option value="Mobile Phone">Mobile Phone</option>
                             <option value="Laptop">Laptop</option>
                             <option value="Tablet">Tablet</option>
@@ -218,43 +443,61 @@
                             <option value="USB Drive">USB Drive</option>
                             <option value="Smart Watch">Smart Watch</option>
                             <option value="Other Electronics">Other Electronics</option>
+
                         </optgroup>
 
+
                         <optgroup label="Personal Belongings">
+
                             <option value="Bag">Bag</option>
                             <option value="Wallet">Wallet</option>
                             <option value="Purse">Purse</option>
                             <option value="Keys">Keys</option>
                             <option value="Watch">Watch</option>
                             <option value="Glasses">Glasses</option>
+
                         </optgroup>
 
+
                         <optgroup label="Documents">
+
                             <option value="ID Card">ID Card</option>
                             <option value="Driving License">Driving License</option>
                             <option value="Books">Books</option>
                             <option value="Certificates">Certificates</option>
                             <option value="Notebooks">Notebooks</option>
+
                         </optgroup>
 
+
                         <optgroup label="Accessories">
+
                             <option value="Umbrella">Umbrella</option>
                             <option value="Water Bottle">Water Bottle</option>
                             <option value="Lunch Box">Lunch Box</option>
                             <option value="Clothing">Clothing</option>
+
                         </optgroup>
 
+
                         <optgroup label="Other Items">
+
                             <option value="Other">Other</option>
+
                         </optgroup>
 
                     </select>
+
                 </div>
 
-                <!-- 2. Item Name -->
+
+                <!-- ITEM NAME -->
 
                 <div class="col-md-12">
-                    <label class="form-label">2. Item Name</label>
+
+                    <label class="form-label">
+                        2. Item Name
+                    </label>
 
                     <input
                         type="text"
@@ -264,12 +507,17 @@
                         maxlength="150"
                         required
                     >
+
                 </div>
 
-                <!-- 3. Item Description -->
+
+                <!-- ITEM DESCRIPTION -->
 
                 <div class="col-md-12">
-                    <label class="form-label">3. Item Description</label>
+
+                    <label class="form-label">
+                        3. Item Description
+                    </label>
 
                     <textarea
                         name="description"
@@ -278,12 +526,17 @@
                         placeholder="Describe the item, including brand, colour, size, and other details..."
                         required
                     ></textarea>
+
                 </div>
 
-                <!-- 4. Unique Recognition -->
+
+                <!-- UNIQUE RECOGNITION -->
 
                 <div class="col-md-12">
-                    <label class="form-label">4. Unique Recognition</label>
+
+                    <label class="form-label">
+                        4. Unique Recognition
+                    </label>
 
                     <textarea
                         name="unique_recognition"
@@ -295,12 +548,17 @@
                     <div class="form-text">
                         Provide distinctive details that can help identify the actual owner.
                     </div>
+
                 </div>
 
-                <!-- 5. Date of Reporting -->
+
+                <!-- DATE OF REPORTING -->
 
                 <div class="col-md-12">
-                    <label class="form-label">5. Date of Reporting</label>
+
+                    <label class="form-label">
+                        5. Date of Reporting
+                    </label>
 
                     <input
                         type="date"
@@ -308,12 +566,17 @@
                         class="form-control"
                         required
                     >
+
                 </div>
 
-                <!-- 6. Location -->
+
+                <!-- LOCATION -->
 
                 <div class="col-md-12">
-                    <label class="form-label">6. Location</label>
+
+                    <label class="form-label">
+                        6. Location
+                    </label>
 
                     <input
                         type="text"
@@ -322,14 +585,20 @@
                         placeholder="Example: College Library, Computer Lab, Canteen"
                         required
                     >
+
                 </div>
 
-                <!-- 7. Image Upload -->
+
+                <!-- IMAGE UPLOAD -->
 
                 <div class="col-md-12">
+
                     <label class="form-label">
+
                         7. Upload Item Image
+
                         <span id="image_required_label" class="required-star"></span>
+
                     </label>
 
                     <input
@@ -343,9 +612,11 @@
                     <div class="form-text" id="image_help">
                         Image upload is optional for lost items and mandatory for found items.
                     </div>
+
                 </div>
 
-                <!-- Submit -->
+
+                <!-- SUBMIT -->
 
                 <div class="col-md-12 text-center mt-4">
 
@@ -353,34 +624,50 @@
                         Submit Item Report
                     </button>
 
-                    <a href="{% url 'my_reports' %}" class="btn btn-secondary btn-report ms-2">
+                    <a href="{% url 'my_reports' %}"
+                       class="btn btn-secondary btn-report ms-2">
+
                         View My Reports
+
                     </a>
 
                 </div>
 
             </div>
+
         </form>
 
     </div>
 
+
+    <!-- FOOTER -->
+
     <div class="footer">
+
         <p>Campus Lost and Found Management System</p>
+
     </div>
 
 </div>
 
+
+<!-- IMAGE VALIDATION SCRIPT -->
+
 <script>
+
     const reportType = document.getElementById('item_report');
+
     const itemImage = document.getElementById('item_image');
+
     const imageHelp = document.getElementById('image_help');
+
     const requiredLabel = document.getElementById('image_required_label');
+
 
     function updateImageRequirement() {
 
         if (reportType.value === 'found') {
 
-            // Image is mandatory for found items
             itemImage.required = true;
 
             requiredLabel.textContent = '*';
@@ -390,23 +677,24 @@
 
         } else {
 
-            // Image is optional for lost items
             itemImage.required = false;
 
             requiredLabel.textContent = '';
 
             imageHelp.textContent =
                 'Image upload is optional for lost items.';
+
         }
+
     }
 
-    // Update requirement whenever report type changes
+
     reportType.addEventListener('change', updateImageRequirement);
 
-    // Set initial state
     updateImageRequirement();
 
 </script>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

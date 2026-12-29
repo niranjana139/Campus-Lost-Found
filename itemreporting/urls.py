@@ -14,5 +14,10 @@ urlpatterns = [
         name='update_profile'
     ),
     path('logout/',views.logout,name='logout'), 
+    path(
+    'search/',
+    views.search_items,
+    name='search_items'
+),
    
 ]

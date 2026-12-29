@@ -20,6 +20,6 @@ from userregistration.views import user_register,user_login,user_logout
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('user/',include('userregistration.urls')),
+    path('',include('userregistration.urls')),
     path('items/', include('itemreporting.urls')),
 ]

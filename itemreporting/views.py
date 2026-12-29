@@ -40,18 +40,40 @@ def item_dashboard(request):
 
     if request.method == 'POST':
 
-        item_report = request.POST.get('item_report', '').strip().lower()
-        item_type = request.POST.get('item_type', '').strip()
-        item_name = request.POST.get('item_name', '').strip()
-        description = request.POST.get('description', '').strip()
+        item_report = request.POST.get(
+            'item_report', ''
+        ).strip().lower()
+
+        item_type = request.POST.get(
+            'item_type', ''
+        ).strip()
+
+        item_name = request.POST.get(
+            'item_name', ''
+        ).strip()
+
+        description = request.POST.get(
+            'description', ''
+        ).strip()
+
         unique_recognition = request.POST.get(
             'unique_recognition', ''
         ).strip()
-        date_value = request.POST.get('date_reported', '').strip()
-        location = request.POST.get('location', '').strip()
+
+        date_value = request.POST.get(
+            'date_reported', ''
+        ).strip()
+
+        location = request.POST.get(
+            'location', ''
+        ).strip()
+
         photo = request.FILES.get('item_image')
-        
-        # Validate required fields
+
+        # --------------------------------------------------
+        # VALIDATE REQUIRED FIELDS
+        # --------------------------------------------------
+
         if not all([
             item_report,
             item_type,
@@ -60,27 +82,53 @@ def item_dashboard(request):
             date_value,
             location
         ]):
-            messages.error(request, "Please fill in all required fields.")
+
+            messages.error(
+                request,
+                "Please fill in all required fields."
+            )
+
             return redirect('item_dashboard')
 
-        # Validate report type
+        # --------------------------------------------------
+        # VALIDATE REPORT TYPE
+        # --------------------------------------------------
+
         if item_report not in ['lost', 'found']:
-            messages.error(request, "Invalid report type.")
+
+            messages.error(
+                request,
+                "Invalid report type."
+            )
+
             return redirect('item_dashboard')
 
-        # Validate date
+        # --------------------------------------------------
+        # VALIDATE DATE
+        # --------------------------------------------------
+
         date_reported = parse_date(date_value)
 
         if date_reported is None:
-            messages.error(request, "Please enter a valid reporting date.")
+
+            messages.error(
+                request,
+                "Please enter a valid reporting date."
+            )
+
             return redirect('item_dashboard')
 
-        # Found item must have an image
+        # --------------------------------------------------
+        # FOUND ITEM MUST HAVE AN IMAGE
+        # --------------------------------------------------
+
         if item_report == 'found' and not photo:
+
             messages.error(
                 request,
                 "Please upload an image when reporting a Found item."
             )
+
             return redirect('item_dashboard')
 
         # --------------------------------------------------
@@ -153,7 +201,140 @@ def item_dashboard(request):
         'found_count': found_count,
     }
 
-    return render(request, 'item_dashboard.html', context)
+    return render(
+        request,
+        'item_dashboard.html',
+        context
+    )
+
+
+# --------------------------------------------------
+# SEARCH LOST AND FOUND ITEMS
+# --------------------------------------------------
+
+
+# --------------------------------------------------
+# SEARCH LOST AND FOUND ITEMS
+# --------------------------------------------------
+
+from django.db.models import Q
+
+
+def search_items(request):
+
+    student = get_logged_in_student(request)
+
+    if student is None:
+
+        request.session.flush()
+
+        messages.error(
+            request,
+            "Please login first."
+        )
+
+        return redirect('user_login')
+
+    # --------------------------------------------------
+    # GET SEARCH PARAMETERS
+    # --------------------------------------------------
+
+    search_name = request.GET.get(
+        'search', ''
+    ).strip()
+
+    selected_report = request.GET.get(
+        'item_report', ''
+    ).strip().lower()
+
+    selected_type = request.GET.get(
+        'item_type', ''
+    ).strip()
+
+    # --------------------------------------------------
+    # VALIDATE REPORT TYPE
+    # --------------------------------------------------
+
+    if selected_report not in ['', 'lost', 'found']:
+
+        messages.error(
+            request,
+            "Invalid report type selected."
+        )
+
+        selected_report = ''
+
+    # --------------------------------------------------
+    # RETRIEVE ALL ACTIVE REPORTS FROM ALL STUDENTS
+    # IMPORTANT: Do not filter using reporter=student
+    # --------------------------------------------------
+
+    items = ItemReport.objects.filter(
+        resolution_status__iexact='active'
+    )
+
+    # --------------------------------------------------
+    # SEARCH BY ITEM NAME, DESCRIPTION,
+    # AND UNIQUE RECOGNITION
+    # --------------------------------------------------
+
+    if search_name:
+
+        items = items.filter(
+            Q(item_name__icontains=search_name) |
+            Q(description__icontains=search_name) |
+            Q(unique_recognition__icontains=search_name) |
+            Q(location__icontains=search_name)
+        )
+
+        # --------------------------------------------------
+    # FILTER BY LOST / FOUND
+    # --------------------------------------------------
+
+    if selected_report:
+
+        items = items.filter(
+            item_report__iexact=selected_report
+        )
+
+    # --------------------------------------------------
+    # FILTER BY ITEM CATEGORY
+    # --------------------------------------------------
+
+    if selected_type:
+
+        items = items.filter(
+            item_type__iexact=selected_type
+        )
+
+    # --------------------------------------------------
+    # INCLUDE REPORTER DETAILS
+    # AND ORDER SEARCH RESULTS
+    # --------------------------------------------------
+
+    items = items.select_related(
+        'reporter'
+    ).order_by('-date_reported')
+
+    # --------------------------------------------------
+    # CONTEXT
+    # --------------------------------------------------
+
+    context = {
+        'student': student,
+        'items': items,
+        'search_name': search_name,
+        'selected_report': selected_report,
+        'selected_type': selected_type,
+        'result_count': items.count(),
+    }
+
+    return render(
+        request,
+        'search_results.html',
+        context
+    )
+
 
 
 # --------------------------------------------------
@@ -165,8 +346,14 @@ def my_reports(request):
     student = get_logged_in_student(request)
 
     if student is None:
+
         request.session.flush()
-        messages.error(request, "Please login first.")
+
+        messages.error(
+            request,
+            "Please login first."
+        )
+
         return redirect('user_login')
 
     reports = ItemReport.objects.filter(
@@ -188,7 +375,11 @@ def my_reports(request):
         'found_count': found_count,
     }
 
-    return render(request, 'my_reports.html', context)
+    return render(
+        request,
+        'my_reports.html',
+        context
+    )
 
 
 # --------------------------------------------------
@@ -200,26 +391,47 @@ def update_profile(request):
     student = get_logged_in_student(request)
 
     if student is None:
+
         request.session.flush()
-        messages.error(request, "Please login first.")
+
+        messages.error(
+            request,
+            "Please login first."
+        )
+
         return redirect('user_login')
 
     if request.method == 'POST':
 
-        dob_value = request.POST.get('dob', '').strip()
-        gender = request.POST.get('gender', '').strip()
+        dob_value = request.POST.get(
+            'dob', ''
+        ).strip()
+
+        gender = request.POST.get(
+            'gender', ''
+        ).strip()
 
         dob = parse_date(dob_value)
 
         if not dob:
-            messages.error(request, "Please enter a valid date of birth.")
+
+            messages.error(
+                request,
+                "Please enter a valid date of birth."
+            )
 
         elif gender not in ['Male', 'Female', 'Other']:
-            messages.error(request, "Please select a valid gender.")
+
+            messages.error(
+                request,
+                "Please select a valid gender."
+            )
 
         else:
+
             student.dob = dob
             student.gender = gender
+
             student.save()
 
             messages.success(
@@ -233,7 +445,11 @@ def update_profile(request):
         'student': student
     }
 
-    return render(request, 'update_profile.html', context)
+    return render(
+        request,
+        'update_profile.html',
+        context
+    )
 
 
 # --------------------------------------------------
