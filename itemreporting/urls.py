@@ -19,5 +19,10 @@ urlpatterns = [
     views.search_items,
     name='search_items'
 ),
+  path(
+        'claim/<int:item_id>/',
+        views.claim_item,
+        name='claim_item'
+    ),
    
 ]

@@ -1,28 +1,74 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils.dateparse import parse_date
+from django.db.models import Q
+from django.db import IntegrityError, transaction
+from django.core.files.images import get_image_dimensions
+from django.core.exceptions import ValidationError
 
 from itemreporting.models import ItemReport
-from userregistration.models import UserRegistration
+
+from userregistration.models import (
+    UserRegistration,
+    StaffRegistration
+)
+
+from matching.models import ItemClaim
 
 
-def get_logged_in_student(request):
+# --------------------------------------------------
+# GET LOGGED-IN USER
+# --------------------------------------------------
+
+def get_logged_in_user(request):
     """
-    Retrieve the currently logged-in and email-verified student.
+    Retrieve the logged-in student or staff member.
     """
 
-    user_id = request.session.get('user_id')
+    account_type = request.session.get('account_type')
 
-    if not user_id:
-        return None
+    if account_type == 'student':
 
-    student = UserRegistration.objects.filter(
-        id=user_id,
-        is_email_verified=True
-    ).first()
+        user_id = request.session.get('user_id')
 
-    return student
+        if not user_id:
+            return None, None
+
+        user = UserRegistration.objects.filter(
+            id=user_id,
+            is_email_verified=True
+        ).first()
+
+        return user, 'student'
+
+    elif account_type == 'staff':
+
+        staff_user_id = request.session.get('staff_user_id')
+
+        if not staff_user_id:
+            return None, None
+
+        user = StaffRegistration.objects.filter(
+            id=staff_user_id,
+            is_email_verified=True
+        ).first()
+
+        return user, 'staff'
+
+    return None, None
+
+
+# --------------------------------------------------
+# GET REPORTER FILTER
+# --------------------------------------------------
+
+def get_reporter_filter(user, account_type):
+
+    if account_type == 'student':
+        return {'reporter': user}
+
+    return {'staff_reporter': user}
 
 
 # --------------------------------------------------
@@ -31,12 +77,17 @@ def get_logged_in_student(request):
 
 def item_dashboard(request):
 
-    student = get_logged_in_student(request)
+    user, account_type = get_logged_in_user(request)
 
-    if student is None:
+    if user is None:
+
         request.session.flush()
+
         messages.error(request, "Please login first.")
+
         return redirect('user_login')
+
+    reporter_filter = get_reporter_filter(user, account_type)
 
     if request.method == 'POST':
 
@@ -68,12 +119,10 @@ def item_dashboard(request):
             'location', ''
         ).strip()
 
+        # GET UPLOADED IMAGE
         photo = request.FILES.get('item_image')
 
-        # --------------------------------------------------
-        # VALIDATE REQUIRED FIELDS
-        # --------------------------------------------------
-
+        # REQUIRED FIELD VALIDATION
         if not all([
             item_report,
             item_type,
@@ -90,10 +139,7 @@ def item_dashboard(request):
 
             return redirect('item_dashboard')
 
-        # --------------------------------------------------
-        # VALIDATE REPORT TYPE
-        # --------------------------------------------------
-
+        # REPORT TYPE VALIDATION
         if item_report not in ['lost', 'found']:
 
             messages.error(
@@ -103,10 +149,22 @@ def item_dashboard(request):
 
             return redirect('item_dashboard')
 
-        # --------------------------------------------------
-        # VALIDATE DATE
-        # --------------------------------------------------
+        # CATEGORY VALIDATION
+        valid_categories = [
+            choice[0]
+            for choice in ItemReport.ITEM_CATEGORIES
+        ]
 
+        if item_type not in valid_categories:
+
+            messages.error(
+                request,
+                "Please select a valid item category."
+            )
+
+            return redirect('item_dashboard')
+
+        # DATE VALIDATION
         date_reported = parse_date(date_value)
 
         if date_reported is None:
@@ -118,10 +176,7 @@ def item_dashboard(request):
 
             return redirect('item_dashboard')
 
-        # --------------------------------------------------
         # FOUND ITEM MUST HAVE AN IMAGE
-        # --------------------------------------------------
-
         if item_report == 'found' and not photo:
 
             messages.error(
@@ -131,72 +186,125 @@ def item_dashboard(request):
 
             return redirect('item_dashboard')
 
-        # --------------------------------------------------
-        # PREVENT SAME USER REPORTING SAME ITEM AS LOST
-        # AND FOUND
-        # --------------------------------------------------
+        # IMAGE VALIDATION
+        if photo:
+
+            try:
+
+                # Check whether the uploaded file is a valid image
+                dimensions = get_image_dimensions(photo)
+
+                if not dimensions:
+
+                    messages.error(
+                        request,
+                        "Please upload a valid image file."
+                    )
+
+                    return redirect('item_dashboard')
+
+                # Optional maximum upload size: 5 MB
+                if photo.size > 5 * 1024 * 1024:
+
+                    messages.error(
+                        request,
+                        "Image size must not exceed 5 MB."
+                    )
+
+                    return redirect('item_dashboard')
+
+                # Reset file pointer before saving
+                photo.seek(0)
+
+            except (ValidationError, OSError, ValueError):
+
+                messages.error(
+                    request,
+                    "The uploaded image is invalid or corrupted."
+                )
+
+                return redirect('item_dashboard')
+
+        # PREVENT SAME REPORTER FROM REPORTING
+        # THE SAME ITEM AS BOTH LOST AND FOUND
 
         opposite_report = (
             'found' if item_report == 'lost' else 'lost'
         )
 
         duplicate = ItemReport.objects.filter(
-            reporter=student,
+            **reporter_filter,
             item_name__iexact=item_name,
             item_type__iexact=item_type,
-            item_report=opposite_report
+            item_report=opposite_report,
+            unique_recognition__iexact=unique_recognition
         ).exists()
 
         if duplicate:
 
             messages.error(
                 request,
-                "You cannot report the same item as both Lost and Found. "
-                "You have already reported this item under the opposite category."
+                "You cannot report the same item as both Lost and Found."
             )
 
             return redirect('item_dashboard')
 
-        # --------------------------------------------------
-        # CREATE ITEM REPORT
-        # --------------------------------------------------
+        # PREPARE REPORT DATA
+        report_data = {
+            'item_name': item_name,
+            'description': description,
+            'unique_recognition': unique_recognition,
+            'location': location,
+            'date_reported': date_reported,
+            'item_type': item_type,
+            'item_report': item_report,
+            'resolution_status': 'active'
+        }
 
-        ItemReport.objects.create(
-            reporter=student,
-            item_name=item_name,
-            description=description,
-            unique_recognition=unique_recognition,
-            location=location,
-            date_reported=date_reported,
-            item_type=item_type,
-            item_report=item_report,
-            photo=photo,
-            resolution_status='active'
-        )
+        # ASSIGN REPORTER
+        if account_type == 'student':
+
+            report_data['reporter'] = user
+
+        else:
+
+            report_data['staff_reporter'] = user
+
+        # SAVE REPORT AND IMAGE USING DJANGO IMAGEFIELD STORAGE
+        new_report = ItemReport(**report_data)
+
+        if photo:
+
+            new_report.photo.save(
+                photo.name,
+                photo,
+                save=False
+            )
+
+        new_report.save()
 
         messages.success(
             request,
-            "Your item report has been submitted successfully!"
+            "Your item report and image have been submitted successfully!"
         )
 
         return redirect('item_dashboard')
 
-    # --------------------------------------------------
     # DASHBOARD COUNTS
-    # --------------------------------------------------
-
     lost_count = ItemReport.objects.filter(
-        reporter=student,
+        **reporter_filter,
         item_report__iexact='lost'
     ).count()
 
     found_count = ItemReport.objects.filter(
-        reporter=student,
+        **reporter_filter,
         item_report__iexact='found'
     ).count()
 
     context = {
-        'student': student,
+        'student': user,
+        'user': user,
+        'account_type': account_type,
         'lost_count': lost_count,
         'found_count': found_count,
     }
@@ -212,19 +320,11 @@ def item_dashboard(request):
 # SEARCH LOST AND FOUND ITEMS
 # --------------------------------------------------
 
-
-# --------------------------------------------------
-# SEARCH LOST AND FOUND ITEMS
-# --------------------------------------------------
-
-from django.db.models import Q
-
-
 def search_items(request):
 
-    student = get_logged_in_student(request)
+    user, account_type = get_logged_in_user(request)
 
-    if student is None:
+    if user is None:
 
         request.session.flush()
 
@@ -234,10 +334,6 @@ def search_items(request):
         )
 
         return redirect('user_login')
-
-    # --------------------------------------------------
-    # GET SEARCH PARAMETERS
-    # --------------------------------------------------
 
     search_name = request.GET.get(
         'search', ''
@@ -251,10 +347,6 @@ def search_items(request):
         'item_type', ''
     ).strip()
 
-    # --------------------------------------------------
-    # VALIDATE REPORT TYPE
-    # --------------------------------------------------
-
     if selected_report not in ['', 'lost', 'found']:
 
         messages.error(
@@ -264,20 +356,12 @@ def search_items(request):
 
         selected_report = ''
 
-    # --------------------------------------------------
-    # RETRIEVE ALL ACTIVE REPORTS FROM ALL STUDENTS
-    # IMPORTANT: Do not filter using reporter=student
-    # --------------------------------------------------
-
+    # RETRIEVE ALL ACTIVE LOST AND FOUND REPORTS
     items = ItemReport.objects.filter(
         resolution_status__iexact='active'
     )
 
-    # --------------------------------------------------
-    # SEARCH BY ITEM NAME, DESCRIPTION,
-    # AND UNIQUE RECOGNITION
-    # --------------------------------------------------
-
+    # SEARCH BY NAME, DESCRIPTION, RECOGNITION OR LOCATION
     if search_name:
 
         items = items.filter(
@@ -287,41 +371,30 @@ def search_items(request):
             Q(location__icontains=search_name)
         )
 
-        # --------------------------------------------------
-    # FILTER BY LOST / FOUND
-    # --------------------------------------------------
-
+    # FILTER BY REPORT TYPE
     if selected_report:
 
         items = items.filter(
             item_report__iexact=selected_report
         )
 
-    # --------------------------------------------------
-    # FILTER BY ITEM CATEGORY
-    # --------------------------------------------------
-
+    # FILTER BY CATEGORY
     if selected_type:
 
         items = items.filter(
             item_type__iexact=selected_type
         )
 
-    # --------------------------------------------------
-    # INCLUDE REPORTER DETAILS
-    # AND ORDER SEARCH RESULTS
-    # --------------------------------------------------
-
+    # RETRIEVE REPORTER DETAILS AND PHOTO
     items = items.select_related(
-        'reporter'
+        'reporter',
+        'staff_reporter'
     ).order_by('-date_reported')
 
-    # --------------------------------------------------
-    # CONTEXT
-    # --------------------------------------------------
-
     context = {
-        'student': student,
+        'student': user,
+        'user': user,
+        'account_type': account_type,
         'items': items,
         'search_name': search_name,
         'selected_report': selected_report,
@@ -336,16 +409,15 @@ def search_items(request):
     )
 
 
-
 # --------------------------------------------------
-# MY REPORTS
+# CLAIM A LOST OR FOUND ITEM
 # --------------------------------------------------
 
-def my_reports(request):
+def claim_item(request, item_id):
 
-    student = get_logged_in_student(request)
+    user, account_type = get_logged_in_user(request)
 
-    if student is None:
+    if user is None:
 
         request.session.flush()
 
@@ -356,8 +428,254 @@ def my_reports(request):
 
         return redirect('user_login')
 
+    selected_item = get_object_or_404(
+        ItemReport,
+        item_id=item_id,
+        resolution_status__iexact='active'
+    )
+
+    if selected_item.item_report.lower() == 'found':
+
+        required_report_type = 'lost'
+
+        page_title = 'Select Your Lost Item'
+
+        instruction = (
+            'Select the Lost item you previously reported '
+            'that matches this Found item.'
+        )
+
+    elif selected_item.item_report.lower() == 'lost':
+
+        required_report_type = 'found'
+
+        page_title = 'Select Your Found Item'
+
+        instruction = (
+            'Select the Found item you previously reported '
+            'that matches this Lost item.'
+        )
+
+    else:
+
+        messages.error(
+            request,
+            "Invalid item report type."
+        )
+
+        return redirect('search_items')
+
+    reporter_filter = get_reporter_filter(
+        user,
+        account_type
+    )
+
+    own_items = ItemReport.objects.filter(
+        **reporter_filter,
+        item_report__iexact=required_report_type,
+        resolution_status__iexact='active'
+    ).order_by('-date_reported')
+
+    if not own_items.exists():
+
+        messages.warning(
+            request,
+            f"You do not have any active {required_report_type.title()} "
+            "reports available to select."
+        )
+
+        return redirect('search_items')
+
+    # SUBMIT CLAIM
+    if request.method == 'POST':
+
+        selected_own_item_id = request.POST.get(
+            'selected_item_id', ''
+        ).strip()
+
+        if not selected_own_item_id.isdigit():
+
+            messages.error(
+                request,
+                "Please select a valid item."
+            )
+
+            return redirect(
+                'claim_item',
+                item_id=item_id
+            )
+
+        own_item = own_items.filter(
+            item_id=int(selected_own_item_id)
+        ).first()
+
+        if not own_item:
+
+            messages.error(
+                request,
+                "The selected item is invalid or does not belong to your account."
+            )
+
+            return redirect(
+                'claim_item',
+                item_id=item_id
+            )
+
+        # ASSIGN LOST AND FOUND REPORTS
+        if selected_item.item_report.lower() == 'found':
+
+            lost_item = own_item
+            found_item = selected_item
+
+        else:
+
+            lost_item = selected_item
+            found_item = own_item
+
+        if lost_item.item_id == found_item.item_id:
+
+            messages.error(
+                request,
+                "You cannot claim an item against itself."
+            )
+
+            return redirect(
+                'claim_item',
+                item_id=item_id
+            )
+
+        # CHECK ACTIVE STATUS
+        if (
+            lost_item.resolution_status.lower() != 'active'
+            or found_item.resolution_status.lower() != 'active'
+        ):
+
+            messages.error(
+                request,
+                "One of the selected items is no longer active."
+            )
+
+            return redirect('search_items')
+
+        # CHECK APPROVED CLAIM
+        already_approved = ItemClaim.objects.filter(
+            found_item=found_item,
+            claim_status='Approved'
+        ).exists()
+
+        if already_approved:
+
+            messages.error(
+                request,
+                "This Found item has already been approved for another claim."
+            )
+
+            return redirect('search_items')
+
+        # CHECK DUPLICATE CLAIM
+        duplicate_filter = {
+            'lost_item': lost_item,
+            'found_item': found_item,
+        }
+
+        if account_type == 'student':
+
+            duplicate_filter['student'] = user
+
+        else:
+
+            duplicate_filter['staff'] = user
+
+        if ItemClaim.objects.filter(**duplicate_filter).exists():
+
+            messages.warning(
+                request,
+                "You have already submitted a claim for this Lost and Found item combination."
+            )
+
+            return redirect('search_items')
+
+        # CREATE CLAIM
+        try:
+
+            with transaction.atomic():
+
+                claim_data = {
+                    'lost_item': lost_item,
+                    'found_item': found_item,
+                    'claim_status': 'Pending',
+                }
+
+                if account_type == 'student':
+
+                    claim_data['student'] = user
+
+                else:
+
+                    claim_data['staff'] = user
+
+                ItemClaim.objects.create(**claim_data)
+
+            messages.success(
+                request,
+                "Your claim has been submitted successfully to the administrator."
+            )
+
+            return redirect('search_items')
+
+        except IntegrityError:
+
+            messages.error(
+                request,
+                "This claim could not be submitted because a duplicate or conflicting claim exists."
+            )
+
+            return redirect('search_items')
+
+    context = {
+        'student': user,
+        'user': user,
+        'account_type': account_type,
+        'selected_item': selected_item,
+        'own_items': own_items,
+        'required_report_type': required_report_type,
+        'page_title': page_title,
+        'instruction': instruction,
+    }
+
+    return render(
+        request,
+        'claim_item.html',
+        context
+    )
+
+
+# --------------------------------------------------
+# MY REPORTS
+# --------------------------------------------------
+
+def my_reports(request):
+
+    user, account_type = get_logged_in_user(request)
+
+    if user is None:
+
+        request.session.flush()
+
+        messages.error(
+            request,
+            "Please login first."
+        )
+
+        return redirect('user_login')
+
+    reporter_filter = get_reporter_filter(
+        user,
+        account_type
+    )
+
     reports = ItemReport.objects.filter(
-        reporter=student
+        **reporter_filter
     ).order_by('-date_reported')
 
     lost_count = reports.filter(
@@ -369,7 +687,9 @@ def my_reports(request):
     ).count()
 
     context = {
-        'student': student,
+        'student': user,
+        'user': user,
+        'account_type': account_type,
         'reports': reports,
         'lost_count': lost_count,
         'found_count': found_count,
@@ -388,9 +708,9 @@ def my_reports(request):
 
 def update_profile(request):
 
-    student = get_logged_in_student(request)
+    user, account_type = get_logged_in_user(request)
 
-    if student is None:
+    if user is None:
 
         request.session.flush()
 
@@ -403,24 +723,11 @@ def update_profile(request):
 
     if request.method == 'POST':
 
-        dob_value = request.POST.get(
-            'dob', ''
-        ).strip()
-
         gender = request.POST.get(
             'gender', ''
         ).strip()
 
-        dob = parse_date(dob_value)
-
-        if not dob:
-
-            messages.error(
-                request,
-                "Please enter a valid date of birth."
-            )
-
-        elif gender not in ['Male', 'Female', 'Other']:
+        if gender not in ['Male', 'Female', 'Other']:
 
             messages.error(
                 request,
@@ -429,10 +736,50 @@ def update_profile(request):
 
         else:
 
-            student.dob = dob
-            student.gender = gender
+            user.gender = gender
 
-            student.save()
+            if account_type == 'student':
+
+                dob_value = request.POST.get(
+                    'dob', ''
+                ).strip()
+
+                dob = parse_date(dob_value)
+
+                if not dob:
+
+                    messages.error(
+                        request,
+                        "Please enter a valid date of birth."
+                    )
+
+                    return redirect('update_profile')
+
+                user.dob = dob
+
+            else:
+
+                department = request.POST.get(
+                    'department', ''
+                ).strip()
+
+                designation = request.POST.get(
+                    'designation', ''
+                ).strip()
+
+                if not department or not designation:
+
+                    messages.error(
+                        request,
+                        "Department and designation are required."
+                    )
+
+                    return redirect('update_profile')
+
+                user.department = department
+                user.designation = designation
+
+            user.save()
 
             messages.success(
                 request,
@@ -442,7 +789,9 @@ def update_profile(request):
             return redirect('update_profile')
 
     context = {
-        'student': student
+        'student': user,
+        'user': user,
+        'account_type': account_type,
     }
 
     return render(

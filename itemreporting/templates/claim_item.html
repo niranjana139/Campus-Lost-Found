@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Submit Item Claim</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .claim-container {
+            max-width: 850px;
+            margin: 45px auto;
+        }
+
+        .claim-card {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        .item-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .item-card:hover {
+            border-color: #0d6efd;
+            background: #f5f9ff;
+        }
+
+        .item-card:has(input:checked) {
+            border: 2px solid #0d6efd;
+            background: #eef5ff;
+        }
+
+        .item-image {
+            width: 100px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .selected-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .section-heading {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container claim-container">
+
+    <div class="claim-card">
+
+        <h3 class="text-center mb-2">
+            Submit Item Claim
+        </h3>
+
+        <p class="text-center text-muted mb-4">
+            Select the item from your reports that matches the
+            item displayed in the search results.
+        </p>
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- SEARCH RESULT ITEM -->
+
+        <div class="mb-4">
+
+            <h5 class="section-heading">
+                Selected Search Result
+            </h5>
+
+            <div class="selected-item">
+
+                <div class="row align-items-center">
+
+                    {% if selected_item.photo %}
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <img
+                                src="{{ selected_item.photo.url }}"
+                                class="item-image"
+                                alt="Selected item">
+                        </div>
+                    {% endif %}
+
+                    <div class="col">
+
+                        <h5>
+                            {{ selected_item.item_name }}
+                        </h5>
+
+                        <p class="mb-1">
+                            <strong>Category:</strong>
+                            {{ selected_item.get_item_type_display }}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Report Type:</strong>
+                            {{ selected_item.get_item_report_display }}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Location:</strong>
+                            {{ selected_item.location }}
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Date:</strong>
+                            {{ selected_item.date_reported }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SELECT OWN ITEM -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <h5 class="section-heading">
+                {{ page_title }}
+            </h5>
+
+            <p class="text-muted">
+                {{ instruction }}
+            </p>
+
+            {% for item in own_items %}
+
+                <label class="item-card d-block">
+
+                    <div class="row align-items-center">
+
+                        <div class="col-auto">
+
+                            <input
+                                type="radio"
+                                name="selected_item_id"
+                                value="{{ item.item_id }}"
+                                class="form-check-input"
+                                required
+                            >
+
+                        </div>
+
+                        {% if item.photo %}
+
+                            <div class="col-auto">
+
+                                <img
+                                    src="{{ item.photo.url }}"
+                                    class="item-image"
+                                    alt="My reported item">
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="col">
+
+                            <h6 class="mb-1">
+                                {{ item.item_name }}
+                            </h6>
+
+                            <p class="mb-1 text-muted small">
+                                {{ item.get_item_type_display }}
+                            </p>
+
+                            <p class="mb-1 small">
+                                {{ item.description|truncatewords:15 }}
+                            </p>
+
+                            <p class="mb-0 small text-muted">
+                                Location: {{ item.location }}
+                            </p>
+
+                            <p class="mb-0 small text-muted">
+                                Date: {{ item.date_reported }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </label>
+
+            {% empty %}
+
+                <div class="alert alert-warning">
+                    No eligible reports are available for selection.
+                </div>
+
+            {% endfor %}
+
+
+            <div class="d-flex justify-content-between mt-4">
+
+                <a
+                    href="{% url 'search_items' %}"
+                    class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+                {% if own_items %}
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                        Submit Claim
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

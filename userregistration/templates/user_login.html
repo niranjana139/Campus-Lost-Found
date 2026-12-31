@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login | Lost and Found</title>
+    <title> Login | Lost and Found</title>
 
     <style>
         * {
@@ -99,7 +99,7 @@
 
 <div class="container">
 
-    <h2>Student Login</h2>
+    <h2> Login</h2>
 
     <p style="text-align:center;color:#64748b;">
         Lost and Found Management System
@@ -131,8 +131,13 @@
             placeholder="Enter password"
             required
         >
-
+       
         <button type="submit">Login</button>
+         <div class="text-end mb-3">
+    <a href="{% url 'password_reset_request' %}">
+        Forgot Password?
+    </a>
+    </div>
 
     </form>
 

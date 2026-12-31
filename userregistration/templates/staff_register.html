@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Registration | Campus Lost & Found</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #eaf0f7, #f5f7fb);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: #142d4e;
+            padding: 15px;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 22px;
+        }
+
+        .registration-container {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 15px;
+        }
+
+        .registration-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .registration-title {
+            color: #142d4e;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .registration-subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .form-control, .form-select {
+            padding: 11px;
+            border-radius: 7px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.12);
+        }
+
+        .btn-register {
+            background-color: #198754;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 7px;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-register:hover {
+            background-color: #146c43;
+            color: white;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .login-link a {
+            color: #198754;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .required {
+            color: red;
+        }
+
+        @media(max-width: 576px) {
+            .registration-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            Campus Lost & Found
+        </a>
+    </div>
+</nav>
+
+
+<!-- REGISTRATION FORM -->
+<div class="container registration-container">
+
+    <div class="registration-card">
+
+        <h2 class="registration-title">
+            Staff Registration
+        </h2>
+
+        <p class="registration-subtitle">
+            Create your staff account using your college-issued Staff ID.
+        </p>
+
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <form method="POST" action="{% url 'staff_register' %}">
+
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- USERNAME -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Username <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="username"
+                           class="form-control"
+                           placeholder="Enter username"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Email Address <span class="required">*</span>
+                    </label>
+
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="Enter email address"
+                           required>
+
+                </div>
+
+
+                <!-- STAFF ID -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Staff ID <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="staff_id"
+                           class="form-control"
+                           placeholder="Enter college Staff ID"
+                           maxlength="30"
+                           required>
+
+                    <small class="text-muted">
+                        Enter the Staff ID provided by your college.
+                    </small>
+
+                </div>
+
+
+                <!-- DEPARTMENT -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Department <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="department"
+                           class="form-control"
+                           placeholder="Enter department"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+
+                <!-- DESIGNATION -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Designation <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="designation"
+                           class="form-control"
+                           placeholder="Enter designation"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+
+                <!-- GENDER -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Gender <span class="required">*</span>
+                    </label>
+
+                    <select name="gender"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Gender</option>
+
+                        <option value="Male">Male</option>
+
+                        <option value="Female">Female</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Password <span class="required">*</span>
+                    </label>
+
+                    <input type="password"
+                           name="password"
+                           id="password"
+                           class="form-control"
+                           placeholder="Enter password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Confirm Password <span class="required">*</span>
+                    </label>
+
+                    <input type="password"
+                           name="confirm_password"
+                           id="confirm_password"
+                           class="form-control"
+                           placeholder="Confirm password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPROVAL INFORMATION -->
+            <div class="alert alert-info mt-3">
+
+                <strong>Important:</strong>
+
+                After registration, you must verify your email address.
+                Your account will remain pending until the administrator
+                approves your registration.
+
+            </div>
+
+
+            <!-- SUBMIT -->
+            <button type="submit" class="btn btn-register mt-2">
+                Register as Staff
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN LINK -->
+        <div class="login-link">
+
+            Already have an account?
+
+            <a href="{% url 'user_login' %}">
+                Login Here
+            </a>
+
+        </div>
+
+        <div class="login-link mt-2">
+
+            <a href="{% url 'home' %}">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    const form = document.querySelector("form");
+
+    form.addEventListener("submit", function(event) {
+
+        const password = document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirm_password").value;
+
+        if (password !== confirmPassword) {
+
+            event.preventDefault();
+
+            alert("Password and Confirm Password do not match.");
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

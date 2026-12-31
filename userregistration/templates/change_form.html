@@ -1,0 +1,139 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}
+    {{ block.super }}
+
+    <style>
+        .reset-approval-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .reset-approval-container h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .verification-success {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #a5d6a7;
+            border-radius: 5px;
+        }
+
+        .verification-warning {
+            padding: 12px;
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffcc80;
+            border-radius: 5px;
+        }
+
+        .approval-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .approve-button,
+        .reject-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+        }
+
+        .approve-button {
+            background: #198754;
+        }
+
+        .reject-button {
+            background: #dc3545;
+        }
+
+        .approve-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .approval-note {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+{% endblock %}
+
+
+{% block after_related_objects %}
+
+    {{ block.super }}
+
+    {% if original and original.status == "Pending" %}
+
+        <div class="reset-approval-container">
+
+            <h2>Password Reset Approval</h2>
+
+            {% if original.identity_verified and original.verification_notes %}
+
+                <div class="verification-success">
+                    <strong>Identity Verification Completed</strong>
+                    <p>Identity verification is complete. You can approve this request.</p>
+                </div>
+
+            {% else %}
+
+                <div class="verification-warning">
+                    <strong>Identity Verification Pending</strong>
+                    <p>
+                        Set Identity Verified to Yes and enter Verification Notes.
+                        Save the form before approving.
+                    </p>
+                </div>
+
+            {% endif %}
+
+            <div class="approval-actions">
+
+                <button
+                    type="submit"
+                    class="approve-button"
+                    formaction="{% url 'admin:password-reset-approve' original.pk %}"
+                    formmethod="post"
+                    {% if not original.identity_verified or not original.verification_notes %}
+                        disabled
+                    {% endif %}
+                >
+                    Approve Password Reset
+                </button>
+
+                <button
+                    type="submit"
+                    class="reject-button"
+                    formaction="{% url 'admin:password-reset-reject' original.pk %}"
+                    formmethod="post"
+                    onclick="return confirm('Are you sure you want to reject this password reset request?');"
+                >
+                    Reject Password Reset
+                </button>
+
+            </div>
+
+            <p class="approval-note">
+                Approval activates the requested password.
+                Rejection leaves the existing password unchanged.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+{% endblock %}

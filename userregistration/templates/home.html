@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -136,6 +136,68 @@
             margin: 0 auto 15px;
         }
 
+        .registration-section {
+            background-color: #ffffff;
+            padding: 65px 20px;
+        }
+
+        .registration-card {
+            background: #f5f7fb;
+            border-radius: 14px;
+            padding: 35px 25px;
+            height: 100%;
+            border: 1px solid #e0e6ef;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .registration-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.09);
+        }
+
+        .registration-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .registration-card h4 {
+            color: #142d4e;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .registration-card p {
+            color: #6c757d;
+            min-height: 75px;
+        }
+
+        .btn-student {
+            background-color: #142d4e;
+            color: white;
+            padding: 11px 25px;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        .btn-student:hover {
+            background-color: #244d7d;
+            color: white;
+        }
+
+        .btn-staff {
+            background-color: #198754;
+            color: white;
+            padding: 11px 25px;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        .btn-staff:hover {
+            background-color: #146c43;
+            color: white;
+        }
+
         .cta-section {
             background-color: #142d4e;
             color: white;
@@ -162,6 +224,10 @@
 
             .hero p {
                 font-size: 16px;
+            }
+
+            .registration-card p {
+                min-height: auto;
             }
         }
     </style>
@@ -211,10 +277,15 @@
                     </a>
                 </li>
 
-                <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                    <a class="btn btn-main"
-                       href="{% url 'user_register' %}">
-                        Get Started
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'user_register' %}">
+                        Student Registration
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'staff_register' %}">
+                        Staff Registration
                     </a>
                 </li>
 
@@ -233,22 +304,102 @@
         <h1>Lost Something on Campus?</h1>
 
         <p>
-            Don't worry! Campus Lost & Found helps students report lost
-            belongings, share found items, and reconnect with their
-            valuable possessions through one simple platform.
+            Don't worry! Campus Lost & Found helps students and
+            college staff report lost belongings, share found items,
+            and reconnect with their valuable possessions through
+            one simple platform.
         </p>
 
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
+    </div>
 
-            <a href="{% url 'user_login' %}"
-               class="btn btn-main">
-                Report an Item
-            </a>
+</section>
 
-            <a href="{% url 'user_register' %}"
-               class="btn btn-outline-light">
-                Create an Account
-            </a>
+
+<!-- REGISTRATION OPTIONS -->
+<section class="registration-section" id="registration">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <h2 class="section-title">
+                Join Campus Lost & Found
+            </h2>
+
+            <p class="text-muted">
+                Select your account type to get started.
+            </p>
+
+        </div>
+
+        <div class="row g-4 justify-content-center">
+
+            <!-- STUDENT REGISTRATION -->
+            <div class="col-md-5">
+
+                <div class="registration-card">
+
+                    <div class="registration-icon">🎓</div>
+
+                    <h4>Student Registration</h4>
+
+                    <p>
+                        Register using your college admission number.
+                        Verify your email address to activate your
+                        student account.
+                    </p>
+
+                    <a href="{% url 'user_register' %}"
+                       class="btn btn-student">
+                        Register as Student
+                    </a>
+
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            Already registered?
+                            <a href="{% url 'user_login' %}">
+                                Student / Staff Login
+                            </a>
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- STAFF REGISTRATION -->
+            <div class="col-md-5">
+
+                <div class="registration-card">
+
+                    <div class="registration-icon">👨‍🏫</div>
+
+                    <h4>Staff Registration</h4>
+
+                    <p>
+                        Register using your college-issued Staff ID.
+                        Verify your email address and wait for
+                        administrator approval.
+                    </p>
+
+                    <a href="{% url 'staff_register' %}"
+                       class="btn btn-staff">
+                        Register as Staff
+                    </a>
+
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            Already registered?
+                            <a href="{% url 'user_login' %}">
+                                Student / Staff Login
+                            </a>
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -299,8 +450,8 @@
                 <h5>Report Found Items</h5>
 
                 <p class="text-muted">
-                    Help fellow students by reporting items you
-                    have found and uploading their photographs.
+                    Help fellow students and staff by reporting
+                    items you have found and uploading photographs.
                 </p>
 
             </div>
@@ -353,7 +504,8 @@
                 <h5 class="fw-bold">Register</h5>
 
                 <p class="text-muted">
-                    Create your student account using your details.
+                    Students register using admission numbers.
+                    Staff register using college-issued Staff IDs.
                 </p>
 
             </div>
@@ -362,10 +514,11 @@
 
                 <div class="step-number">2</div>
 
-                <h5 class="fw-bold">Report</h5>
+                <h5 class="fw-bold">Verify</h5>
 
                 <p class="text-muted">
-                    Submit details of your lost or found item.
+                    Verify your registered email address.
+                    Staff accounts also require administrator approval.
                 </p>
 
             </div>
@@ -374,10 +527,11 @@
 
                 <div class="step-number">3</div>
 
-                <h5 class="fw-bold">Search</h5>
+                <h5 class="fw-bold">Report & Search</h5>
 
                 <p class="text-muted">
-                    Explore reported items and identify possible matches.
+                    Submit lost or found item details and
+                    explore reported items.
                 </p>
 
             </div>
@@ -389,7 +543,8 @@
                 <h5 class="fw-bold">Reconnect</h5>
 
                 <p class="text-muted">
-                    Follow the confirmation process to recover your item.
+                    Follow the confirmation process to
+                    recover your belongings.
                 </p>
 
             </div>
@@ -415,10 +570,19 @@
             Join Campus Lost & Found today!
         </p>
 
-        <a href="{% url 'user_register' %}"
-           class="btn btn-main">
-            Join Now
-        </a>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+
+            <a href="{% url 'user_register' %}"
+               class="btn btn-main">
+                Student Registration
+            </a>
+
+            <a href="{% url 'staff_register' %}"
+               class="btn btn-outline-light">
+                Staff Registration
+            </a>
+
+        </div>
 
     </div>
 
@@ -433,7 +597,7 @@
     </p>
 
     <small>
-        Helping students reconnect with their belongings.
+        Helping students and staff reconnect with their belongings.
     </small>
 
 </footer>

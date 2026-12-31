@@ -1,28 +1,26 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Search Results | Campus Lost and Found</title>
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
 
     <style>
-
         body {
-            background: #f1f5f9;
+            background: #f4f7fb;
             font-family: Arial, sans-serif;
         }
 
         .navbar {
-            background: #1e3a8a;
+            background: #172554;
         }
 
         .navbar-brand {
@@ -34,217 +32,228 @@
             color: #dbeafe;
         }
 
-        .main-container {
-            max-width: 1150px;
-            margin: 35px auto;
-        }
-
         .page-header {
-            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            background: linear-gradient(135deg, #172554, #2563eb);
             color: white;
-            padding: 25px;
-            border-radius: 12px;
+            padding: 35px 20px;
+            border-radius: 15px;
             margin-bottom: 25px;
         }
 
-        .search-card {
+        .filter-card {
             background: white;
-            padding: 25px;
+            padding: 20px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-            margin-bottom: 30px;
-        }
-
-        .section-title {
-            color: #1e3a8a;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-
-        .form-label {
-            font-weight: 600;
-            color: #334155;
-        }
-
-        .form-control,
-        .form-select {
-            padding: 11px;
-            border-radius: 7px;
-        }
-
-        .btn-search {
-            background: #2563eb;
-            color: white;
-            padding: 10px 25px;
-            border: none;
-            border-radius: 7px;
-            font-weight: 600;
-        }
-
-        .btn-search:hover {
-            background: #1d4ed8;
-            color: white;
-        }
-
-        .result-count {
-            color: #1e3a8a;
-            font-weight: bold;
-            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
         }
 
         .item-card {
-            background: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 15px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-            height: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
             transition: transform 0.2s ease;
+            height: 100%;
         }
 
         .item-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-5px);
+        }
+
+        .item-image-container {
+            width: 100%;
+            height: 220px;
+            background: #e9eef5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
 
         .item-image {
             width: 100%;
-            height: 220px;
-            object-fit: cover;
-            background: #e2e8f0;
+            height: 100%;
+            object-fit: contain;
         }
 
         .no-image {
-            width: 100%;
-            height: 220px;
-            background: #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #64748b;
-            font-weight: bold;
+            text-align: center;
+            color: #7b8794;
+        }
+
+        .no-image i {
+            font-size: 45px;
+        }
+
+        .no-image p {
+            margin-top: 8px;
+            margin-bottom: 0;
+        }
+
+        .item-card .card-body {
+            padding: 20px;
         }
 
         .item-title {
-            color: #1e3a8a;
+            font-size: 20px;
             font-weight: bold;
+            color: #172554;
+            overflow-wrap: anywhere;
         }
 
-        .item-detail {
+        .status-badge {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .lost-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .found-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .item-details {
             font-size: 14px;
-            color: #475569;
-            margin-bottom: 9px;
+            color: #555;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
         }
 
-        .item-detail strong {
-            color: #334155;
+        .item-details p {
+            margin-bottom: 10px;
         }
 
-        .badge-lost {
-            background: #dc2626;
+        .item-details i {
+            color: #2563eb;
+            width: 20px;
+        }
+
+        .btn-claim {
+            background: #2563eb;
             color: white;
-            padding: 7px 12px;
-            border-radius: 20px;
+            border-radius: 8px;
+            padding: 10px 15px;
+            width: 100%;
+            font-weight: 600;
+            border: none;
         }
 
-        .badge-found {
-            background: #16a34a;
+        .btn-claim:hover {
+            background: #1d4ed8;
             color: white;
-            padding: 7px 12px;
-            border-radius: 20px;
         }
 
-        .empty-card {
-            background: white;
-            padding: 55px 20px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .empty-card h4 {
-            color: #1e3a8a;
-            font-weight: bold;
-        }
-
-        .footer {
-            text-align: center;
+        .claim-info {
+            font-size: 12px;
             color: #64748b;
-            margin: 35px 0;
+            margin-bottom: 12px;
         }
 
-        @media (max-width: 768px) {
-
-            .main-container {
-                margin: 20px 12px;
-            }
-
-            .page-header {
-                padding: 20px;
-            }
-
+        .empty-container {
+            background: white;
+            border-radius: 15px;
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
         }
 
+        .empty-container i {
+            font-size: 55px;
+            color: #94a3b8;
+        }
+
+        .btn-back {
+            background: #172554;
+            color: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-back:hover {
+            background: #1e40af;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #64748b;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .btn-clear:hover {
+            background: #475569;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            margin-top: 35px;
+        }
     </style>
-
 </head>
 
 <body>
 
 <!-- NAVBAR -->
-
 <nav class="navbar navbar-expand-lg">
-
     <div class="container">
 
         <a class="navbar-brand" href="{% url 'item_dashboard' %}">
-            Campus Lost & Found
+            <i class="bi bi-search me-2"></i>
+            Campus Lost and Found
         </a>
 
         <div class="ms-auto">
-
             <a href="{% url 'item_dashboard' %}"
-               class="btn btn-outline-light me-2">
+               class="btn btn-outline-light btn-sm me-2">
+                <i class="bi bi-house me-1"></i>
                 Dashboard
             </a>
 
-            <a href="{% url 'my_reports' %}"
-               class="btn btn-outline-light me-2">
-                My Reports
-            </a>
-
             <a href="{% url 'user_logout' %}"
-               class="btn btn-light">
+               class="btn btn-light btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i>
                 Logout
             </a>
-
         </div>
 
     </div>
-
 </nav>
 
 
-<div class="container main-container">
+<div class="container mt-4 mb-5">
 
     <!-- PAGE HEADER -->
-
     <div class="page-header">
 
-        <h2>Search Results</h2>
+        <h2>
+            <i class="bi bi-search me-2"></i>
+            Search Results
+        </h2>
 
         <p class="mb-0">
-            Find lost and found belongings reported by students.
+            Browse reported Lost and Found items and submit a claim
+            if you have a matching report.
         </p>
 
     </div>
 
 
-    <!-- DJANGO MESSAGES -->
-
+    <!-- MESSAGES -->
     {% if messages %}
-
         {% for message in messages %}
-
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
                  role="alert">
 
@@ -256,251 +265,94 @@
                 </button>
 
             </div>
-
         {% endfor %}
-
     {% endif %}
 
 
-    <!-- SEARCH FILTER SECTION -->
+    <!-- FILTER SECTION -->
+    <div class="filter-card">
 
-    <div class="search-card">
-
-        <h4 class="section-title">
-            Search Items
-        </h4>
+        <h5 class="mb-3">
+            <i class="bi bi-funnel me-2"></i>
+            Filter Search Results
+        </h5>
 
         <form method="GET" action="{% url 'search_items' %}">
 
             <div class="row g-3">
 
-                <!-- ITEM NAME -->
+                <div class="col-md-5">
+                    <label class="form-label">Search Item</label>
 
-                <div class="col-md-12">
-
-                    <label class="form-label">
-                        Item Name
-                    </label>
-
-                    <input
-                        type="text"
-                        name="search"
-                        class="form-control"
-                        placeholder="Enter item name"
-                        value="{{ search_name }}"
-                    >
-
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Name, description, identification or location"
+                           value="{{ request.GET.search }}">
                 </div>
 
-
-                <!-- REPORT TYPE -->
-
-                <div class="col-md-6">
-
-                    <label class="form-label">
-                        Report Type
-                    </label>
+                <div class="col-md-3">
+                    <label class="form-label">Report Type</label>
 
                     <select name="item_report" class="form-select">
 
-                        <option value=""
-                            {% if not selected_report %}selected{% endif %}>
-                            All Items
-                        </option>
+                        <option value="">All Items</option>
 
                         <option value="lost"
-                            {% if selected_report == 'lost' %}selected{% endif %}>
-                            Lost Items
+                            {% if request.GET.item_report == 'lost' %}selected{% endif %}>
+                            Lost
                         </option>
 
                         <option value="found"
-                            {% if selected_report == 'found' %}selected{% endif %}>
-                            Found Items
+                            {% if request.GET.item_report == 'found' %}selected{% endif %}>
+                            Found
                         </option>
 
                     </select>
-
                 </div>
 
-
-                <!-- CATEGORY -->
-
-                <div class="col-md-6">
-
-                    <label class="form-label">
-                        Item Category
-                    </label>
+                <div class="col-md-2">
+                    <label class="form-label">Category</label>
 
                     <select name="item_type" class="form-select">
 
-                        <option value="">
-                            All Categories
+                        <option value="">All Categories</option>
+
+                        <option value="Electronics"
+                            {% if request.GET.item_type == 'Electronics' %}selected{% endif %}>
+                            Electronics
                         </option>
 
-                        <optgroup label="Electronics">
+                        <option value="Stationary"
+                            {% if request.GET.item_type == 'Stationary' %}selected{% endif %}>
+                            Stationary
+                        </option>
 
-                            <option value="Mobile Phone"
-                                {% if selected_type == 'Mobile Phone' %}selected{% endif %}>
-                                Mobile Phone
-                            </option>
-
-                            <option value="Laptop"
-                                {% if selected_type == 'Laptop' %}selected{% endif %}>
-                                Laptop
-                            </option>
-
-                            <option value="Tablet"
-                                {% if selected_type == 'Tablet' %}selected{% endif %}>
-                                Tablet
-                            </option>
-
-                            <option value="Headphones"
-                                {% if selected_type == 'Headphones' %}selected{% endif %}>
-                                Headphones
-                            </option>
-
-                            <option value="Charger"
-                                {% if selected_type == 'Charger' %}selected{% endif %}>
-                                Charger
-                            </option>
-
-                            <option value="USB Drive"
-                                {% if selected_type == 'USB Drive' %}selected{% endif %}>
-                                USB Drive
-                            </option>
-
-                            <option value="Smart Watch"
-                                {% if selected_type == 'Smart Watch' %}selected{% endif %}>
-                                Smart Watch
-                            </option>
-
-                            <option value="Other Electronics"
-                                {% if selected_type == 'Other Electronics' %}selected{% endif %}>
-                                Other Electronics
-                            </option>
-
-                        </optgroup>
-
-
-                        <optgroup label="Personal Belongings">
-
-                            <option value="Bag"
-                                {% if selected_type == 'Bag' %}selected{% endif %}>
-                                Bag
-                            </option>
-
-                            <option value="Wallet"
-                                {% if selected_type == 'Wallet' %}selected{% endif %}>
-                                Wallet
-                            </option>
-
-                            <option value="Purse"
-                                {% if selected_type == 'Purse' %}selected{% endif %}>
-                                Purse
-                            </option>
-
-                            <option value="Keys"
-                                {% if selected_type == 'Keys' %}selected{% endif %}>
-                                Keys
-                            </option>
-
-                            <option value="Watch"
-                                {% if selected_type == 'Watch' %}selected{% endif %}>
-                                Watch
-                            </option>
-
-                            <option value="Glasses"
-                                {% if selected_type == 'Glasses' %}selected{% endif %}>
-                                Glasses
-                            </option>
-
-                        </optgroup>
-
-
-                        <optgroup label="Documents">
-
-                            <option value="ID Card"
-                                {% if selected_type == 'ID Card' %}selected{% endif %}>
-                                ID Card
-                            </option>
-
-                            <option value="Driving License"
-                                {% if selected_type == 'Driving License' %}selected{% endif %}>
-                                Driving License
-                            </option>
-
-                            <option value="Books"
-                                {% if selected_type == 'Books' %}selected{% endif %}>
-                                Books
-                            </option>
-
-                            <option value="Certificates"
-                                {% if selected_type == 'Certificates' %}selected{% endif %}>
-                                Certificates
-                            </option>
-
-                            <option value="Notebooks"
-                                {% if selected_type == 'Notebooks' %}selected{% endif %}>
-                                Notebooks
-                            </option>
-
-                        </optgroup>
-
-
-                        <optgroup label="Accessories">
-
-                            <option value="Umbrella"
-                                {% if selected_type == 'Umbrella' %}selected{% endif %}>
-                                Umbrella
-                            </option>
-
-                            <option value="Water Bottle"
-                                {% if selected_type == 'Water Bottle' %}selected{% endif %}>
-                                Water Bottle
-                            </option>
-
-                            <option value="Lunch Box"
-                                {% if selected_type == 'Lunch Box' %}selected{% endif %}>
-                                Lunch Box
-                            </option>
-
-                            <option value="Clothing"
-                                {% if selected_type == 'Clothing' %}selected{% endif %}>
-                                Clothing
-                            </option>
-
-                        </optgroup>
-
-
-                        <optgroup label="Other Items">
-
-                            <option value="Other"
-                                {% if selected_type == 'Other' %}selected{% endif %}>
-                                Other
-                            </option>
-
-                        </optgroup>
+                        <option value="Others"
+                            {% if request.GET.item_type == 'Others' %}selected{% endif %}>
+                            Others
+                        </option>
 
                     </select>
-
                 </div>
 
+                <div class="col-md-2 d-flex align-items-end">
 
-                <!-- BUTTONS -->
-
-                <div class="col-md-12 text-center mt-4">
-
-                    <button type="submit" class="btn btn-search">
-                        Search Items
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>
+                        Search
                     </button>
 
-                    <a href="{% url 'search_items' %}"
-                       class="btn btn-secondary ms-2">
-                        Clear Filters
-                    </a>
-
                 </div>
 
+            </div>
+
+            <div class="mt-3">
+                <a href="{% url 'search_items' %}"
+                   class="btn btn-clear btn-sm">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Clear Filters
+                </a>
             </div>
 
         </form>
@@ -508,140 +360,160 @@
     </div>
 
 
-    <!-- SEARCH RESULTS -->
-
+    <!-- RESULTS COUNT -->
     <div class="d-flex justify-content-between align-items-center mb-3">
 
-        <h4 class="section-title mb-0">
+        <h5 class="mb-0">
             Available Items
-        </h4>
+        </h5>
 
-        <span class="result-count">
-            {{ result_count }} Result(s)
+        <span class="badge bg-primary rounded-pill">
+            {{ items|length }} Results
         </span>
 
     </div>
 
 
+    <!-- ITEM RESULTS -->
     {% if items %}
 
         <div class="row g-4">
 
             {% for item in items %}
 
-                <div class="col-md-6 col-lg-4">
+                <div class="col-lg-4 col-md-6">
 
                     <div class="card item-card">
 
                         <!-- ITEM IMAGE -->
+                        <div class="item-image-container">
 
-                        {% if item.photo %}
+                            {% if item.photo and item.photo.name %}
 
-                            <img
-                                src="{{ item.photo.url }}"
-                                class="item-image"
-                                alt="{{ item.item_name }}"
-                            >
+                                <img src="{{ item.photo.url }}"
+                                     alt="{{ item.item_name }}"
+                                     class="item-image"
+                                     loading="lazy">
 
-                        {% else %}
+                            {% else %}
 
-                            <div class="no-image">
-                                Image Not Available
-                            </div>
+                                <div class="no-image">
+                                    <i class="bi bi-image"></i>
+                                    <p>No image available</p>
+                                </div>
 
-                        {% endif %}
+                            {% endif %}
+
+                        </div>
 
 
                         <div class="card-body">
 
-                            <!-- REPORT TYPE BADGE -->
+                            <!-- ITEM NAME AND STATUS -->
+                            <div class="d-flex justify-content-between
+                                        align-items-start mb-3 gap-2">
 
-                            {% if item.item_report == 'lost' %}
+                                <h5 class="item-title mb-0">
+                                    {{ item.item_name }}
+                                </h5>
 
-                                <span class="badge-lost">
-                                    LOST ITEM
-                                </span>
+                                {% if item.item_report == 'lost' %}
 
-                            {% else %}
+                                    <span class="status-badge lost-badge">
+                                        LOST
+                                    </span>
 
-                                <span class="badge-found">
-                                    FOUND ITEM
-                                </span>
+                                {% elif item.item_report == 'found' %}
 
-                            {% endif %}
+                                    <span class="status-badge found-badge">
+                                        FOUND
+                                    </span>
 
+                                {% endif %}
 
-                            <!-- ITEM NAME -->
-
-                            <h5 class="item-title mt-3">
-                                {{ item.item_name }}
-                            </h5>
-
-
-                            <!-- CATEGORY -->
-
-                            <p class="item-detail">
-
-                                <strong>Category:</strong>
-                                {{ item.item_type }}
-
-                            </p>
+                            </div>
 
 
-                            <!-- DESCRIPTION -->
+                            <!-- ITEM DETAILS -->
+                            <div class="item-details">
 
-                            <p class="item-detail">
+                                <p>
+                                    <i class="bi bi-grid"></i>
+                                    <strong>Category:</strong>
+                                    {{ item.get_item_type_display }}
+                                </p>
 
-                                <strong>Description:</strong><br>
+                                <p>
+                                    <i class="bi bi-card-text"></i>
+                                    <strong>Description:</strong>
+                                    {{ item.description|default:"Not provided" }}
+                                </p>
 
-                                {{ item.description }}
+                                <p>
+                                    <i class="bi bi-star"></i>
+                                    <strong>Unique Identification:</strong>
+                                    {{ item.unique_recognition|default:"Not provided" }}
+                                </p>
 
-                            </p>
+                                <p>
+                                    <i class="bi bi-geo-alt"></i>
+                                    <strong>Location:</strong>
+                                    {{ item.location }}
+                                </p>
+
+                                <p>
+                                    <i class="bi bi-calendar"></i>
+                                    <strong>Date:</strong>
+                                    {{ item.date_reported|date:"d M Y" }}
+                                </p>
+
+                                <p>
+                                    <i class="bi bi-person"></i>
+                                    <strong>Reported By:</strong>
+
+                                    {% if item.reporter %}
+                                        {{ item.reporter.username }}
+
+                                    {% elif item.staff_reporter %}
+                                        {{ item.staff_reporter.username }}
+
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+
+                                </p>
+
+                            </div>
 
 
-                            <!-- UNIQUE RECOGNITION -->
+                            <hr>
 
-                            {% if item.unique_recognition %}
 
-                                <p class="item-detail">
+                            <!-- CLAIM BUTTON -->
+                            {% if item.item_report == 'found' %}
 
-                                    <strong>Unique Recognition:</strong><br>
+                                <p class="claim-info">
+                                    Have you reported this item as Lost?
+                                    Select your Lost report to submit a claim.
+                                </p>
 
-                                    {{ item.unique_recognition }}
+                            {% elif item.item_report == 'lost' %}
 
+                                <p class="claim-info">
+                                    Have you reported this item as Found?
+                                    Select your Found report to submit a claim.
                                 </p>
 
                             {% endif %}
 
 
-                            <!-- LOCATION -->
+                            <a href="{% url 'claim_item' item.item_id %}"
+                               class="btn btn-claim">
 
-                            <p class="item-detail">
+                                <i class="bi bi-hand-index-thumb me-2"></i>
+                                Claim This Item
 
-                                <strong>Location:</strong>
-                                {{ item.location }}
-
-                            </p>
-
-
-                            <!-- DATE -->
-
-                            <p class="item-detail">
-
-                                <strong>Date Reported:</strong>
-                                {{ item.date_reported|date:"d M Y" }}
-
-                            </p>
-
-
-                            <!-- REPORTER -->
-
-                            <p class="item-detail">
-
-                                <strong>Reported By:</strong>
-                                {{ item.reporter.username }}
-
-                            </p>
+                            </a>
 
                         </div>
 
@@ -653,64 +525,40 @@
 
         </div>
 
-
     {% else %}
 
         <!-- NO RESULTS -->
+        <div class="empty-container">
 
-        <div class="empty-card">
+            <i class="bi bi-search"></i>
 
-            <h4>No Matching Items Found</h4>
+            <h4 class="mt-3">
+                No Matching Items Found
+            </h4>
 
-            <p class="text-muted mt-3">
-
-                We couldn't find any items matching your search criteria.
-
-                Try changing the item name, report type or category.
-
+            <p class="text-muted">
+                Try changing your search keyword, category or report type.
             </p>
 
-            <a href="{% url 'item_dashboard' %}"
-               class="btn btn-primary mt-3">
-
+            <a href="{% url 'item_dashboard' %}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>
                 Back to Dashboard
-
             </a>
 
         </div>
 
     {% endif %}
 
-
-    <!-- BACK BUTTON -->
-
-    <div class="text-center mt-4">
-
-        <a href="{% url 'item_dashboard' %}"
-           class="btn btn-outline-primary">
-
-            Back to Dashboard
-
-        </a>
-
-    </div>
-
-
-    <!-- FOOTER -->
-
-    <div class="footer">
-
-        <p>
-            Campus Lost and Found Management System
-        </p>
-
-    </div>
-
 </div>
 
 
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+<!-- FOOTER -->
+<footer>
+    Campus Lost and Found Management System
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
 </script>
 
 </body>
